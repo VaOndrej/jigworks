@@ -64,7 +64,11 @@ async def test_every_account_owned_table_is_keyed_by_account_id(make_config):
 
 
 async def test_committing_10k_account_rows_never_blocks_the_loop(make_config, loop_lag):
-    """A1 (store part): max loop lag < 100 ms while the store writes 10,000 accounts."""
+    """A1 (store part): max loop lag < 250 ms while the store writes 10,000 accounts.
+
+    The limit was 100 ms; the human relaxed it to 250 ms because the lag is dominated by garbage
+    collection and host CPU contention, and 100 ms failed on a loaded machine even for a no-op gather.
+    """
     from btc_paper_trader.service import Service
 
     svc = Service(make_config())
@@ -77,5 +81,5 @@ async def test_committing_10k_account_rows_never_blocks_the_loop(make_config, lo
                 await asyncio.gather(*(svc.exchange.open_account(i) for i in ids[start : start + 500]))
             await svc.exchange.idle()
         assert lag.samples > 0
-        assert lag.max_ms < 100, f"loop lag {lag.max_ms:.1f} ms"
+        assert lag.max_ms < 250, f"loop lag {lag.max_ms:.1f} ms"
         assert all(svc.engine.account(i) is not None for i in ids[:: 997])
