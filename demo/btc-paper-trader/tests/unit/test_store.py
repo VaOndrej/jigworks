@@ -71,7 +71,10 @@ async def test_committing_10k_account_rows_never_blocks_the_loop(make_config, lo
     async with svc.running():
         ids = [uuid.uuid4().hex for _ in range(10_000)]
         async with loop_lag() as lag:
-            await asyncio.gather(*(svc.exchange.open_account(i) for i in ids))
+            # Release the burst in chunks: one gather of 10,000 tasks is a single event-loop pass,
+            # which would measure the test harness, not the store.
+            for start in range(0, len(ids), 500):
+                await asyncio.gather(*(svc.exchange.open_account(i) for i in ids[start : start + 500]))
             await svc.exchange.idle()
         assert lag.samples > 0
         assert lag.max_ms < 100, f"loop lag {lag.max_ms:.1f} ms"
