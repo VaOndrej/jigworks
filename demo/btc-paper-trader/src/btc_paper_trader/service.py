@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import gc
 from collections.abc import AsyncIterator
 from decimal import Decimal
 
@@ -32,6 +33,7 @@ from .views import book_json, candle_json, state_body, trade_json
 STALE_AFTER_MS = 10_000
 BOOK_PERIOD_S = 0.1
 BOOK_DEPTH = 20
+GC_THRESHOLDS = (20_000, 50, 1000)
 SPECIAL_ACCOUNTS = ("house", "fees", "treasury")
 
 
@@ -84,8 +86,13 @@ class Service:
     @contextlib.asynccontextmanager
     async def running(self) -> AsyncIterator[Service]:
         cfg = self.config
+        # A full collection over a large account book stalls the loop for tens of ms (A1): raise the
+        # thresholds while serving and restore them on exit.
+        old_thresholds = gc.get_threshold()
+        gc.set_threshold(*GC_THRESHOLDS)
         try:
             await self._load_state()
+            gc.freeze()  # the loaded book is long-lived: keep it out of every later collection
             self.exchange = ExchangeTask(
                 self.engine, self.store, cfg.clock, cfg.queue_maxsize, self.house_cfg
             )
@@ -112,6 +119,8 @@ class Service:
                     await self._shutdown(exchange_task, producers, background)
         finally:
             await self.store.close()
+            gc.set_threshold(*old_thresholds)
+            gc.unfreeze()
             log_event("service.stopped")
 
     async def _ensure_accounts(self) -> None:

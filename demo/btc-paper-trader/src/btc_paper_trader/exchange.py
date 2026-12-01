@@ -20,7 +20,7 @@ from .matching import Engine, OrderRequest, Result
 
 log = logging.getLogger(__name__)
 
-MAX_BATCH = 500
+MAX_BATCH = 50
 
 
 class Closed(Exception):

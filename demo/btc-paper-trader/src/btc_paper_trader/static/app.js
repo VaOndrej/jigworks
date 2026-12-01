@@ -44,22 +44,24 @@
   };
 
   // ---- chart -----------------------------------------------------------------------------------
+  const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const LW = window.LightweightCharts;
   let chart = null, internal = null, reference = null, markers = null;
   if (LW) {
     chart = LW.createChart($("chart"), {
       autoSize: true,
-      layout: { background: { type: "solid", color: "#161c24" }, textColor: "#dbe3ee" },
-      grid: { vertLines: { color: "#212a37" }, horzLines: { color: "#212a37" } },
+      layout: { background: { type: "solid", color: cssVar("--card") }, textColor: cssVar("--text") },
+      grid: { vertLines: { color: cssVar("--line") }, horzLines: { color: cssVar("--line") } },
       timeScale: { timeVisible: true, secondsVisible: false },
-      rightPriceScale: { borderColor: "#263040" },
+      rightPriceScale: { borderColor: cssVar("--line") },
     });
     internal = chart.addSeries(LW.CandlestickSeries, {
-      upColor: "#26a69a", downColor: "#ef5350", borderVisible: false, wickUpColor: "#26a69a", wickDownColor: "#ef5350",
+      upColor: cssVar("--buy"), downColor: cssVar("--sell"), borderVisible: false,
+      wickUpColor: cssVar("--buy"), wickDownColor: cssVar("--sell"),
       priceFormat: { type: "price", precision: 2, minMove: 0.01 },
     });
     reference = chart.addSeries(LW.LineSeries, {
-      color: "#f0b90b", lineWidth: 1, title: "Binance", priceLineVisible: true,
+      color: cssVar("--ref"), lineWidth: 1, title: "Binance", priceLineVisible: true,
       priceFormat: { type: "price", precision: 2, minMove: 0.01 },
     });
     markers = LW.createSeriesMarkers(internal, []);
@@ -92,7 +94,7 @@
     const list = app.state.fills.map((f) => ({
       time: Math.floor(Math.floor(f.ms / ms) * ms / 1000),
       position: f.side === "buy" ? "belowBar" : "aboveBar",
-      color: f.side === "buy" ? "#26a69a" : "#ef5350",
+      color: f.side === "buy" ? cssVar("--buy") : cssVar("--sell"),
       shape: f.side === "buy" ? "arrowUp" : "arrowDown",
       text: `${f.side} ${fmt(f.qty, 5)}`,
     }));
@@ -107,7 +109,7 @@
     for (const o of app.state ? app.state.open_orders : []) {
       const price = o.type === "stop" ? o.stop_price : o.price;
       if (!price || o.status === "new") continue;
-      const color = o.role === "sl" ? "#ef5350" : o.role === "tp" ? "#26a69a" : "#4c8dff";
+      const color = o.role === "sl" ? cssVar("--sell") : o.role === "tp" ? cssVar("--buy") : cssVar("--accent");
       const tag = o.role === "sl" ? "SL" : o.role === "tp" ? "TP" : `${o.side.toUpperCase()} ${o.type}`;
       app.priceLines.push(internal.createPriceLine({
         price: num(price), color, lineWidth: 1, lineStyle: LW.LineStyle.Dashed,

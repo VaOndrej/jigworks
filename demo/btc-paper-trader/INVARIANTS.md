@@ -44,6 +44,12 @@ invariant below names its method on `ExchangeMachine` and the focused tests that
 | A6 A slow WebSocket client delays nobody | `tests/unit/test_broadcast.py::test_a_client_that_never_reads_does_not_delay_others_or_the_exchange` |
 | A7 Clean shutdown commits pending commands and leaves no tasks | `tests/unit/test_exchange_async.py::test_leaving_running_commits_pending_commands_and_leaves_no_tasks` |
 
+## UI theme
+
+| Rule | Test |
+|---|---|
+| T1 The UI uses one permanent light palette: `--bg` and `--card` have relative luminance >= 0.85, `--text` <= 0.2; `--text`, `--buy`, `--sell`, `--accent` reach 4.5:1 against `--card` (`--muted` 3:1); white text on `--buy`, `--sell`, `--accent` reaches 4.5:1; no hex colour outside `:root` in `app.css` or anywhere in `app.js` (the chart reads its colours from the CSS variables) | [`tests/unit/test_theme.py`](tests/unit/test_theme.py) |
+
 ## Opt-in suites (not part of the gate)
 
 * `BTC_E2E=1`: `tests/e2e/test_trade_flow.py` (Playwright, 1440 px, 50 bots).
