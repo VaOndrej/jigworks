@@ -8,7 +8,14 @@
 </head>
 <body>
   <header class="topbar">
-    <h1>BTC/USD <span class="muted">paper exchange</span></h1>
+    <div class="topbar-left">
+      <h1>BTC/USD <span class="muted">paper exchange</span></h1>
+      <div class="status-strip">
+        <span class="muted">Equity</span> <strong>$<span data-testid="summary-equity" id="s-equity">100.00</span></strong>
+        <span class="muted">Available</span> <strong>$<span data-testid="summary-available" id="s-available">100.00</span></strong>
+        <span class="muted">BTC</span> <strong><span data-testid="summary-btc" id="s-btc">0.00000</span></strong>
+      </div>
+    </div>
     <div class="topbar-right">
       <span class="muted">Binance ref</span> <strong id="ref-price">-</strong>
       <span class="muted">last trade</span> <strong id="last-price">-</strong>
@@ -86,9 +93,6 @@
       <section class="card summary">
         <h2>Account <button data-testid="reset-account" id="reset" class="link">Reset</button></h2>
         <dl>
-          <dt>Equity</dt><dd>$<span data-testid="summary-equity" id="s-equity">100.00</span></dd>
-          <dt>Available</dt><dd>$<span data-testid="summary-available" id="s-available">100.00</span></dd>
-          <dt>BTC</dt><dd><span data-testid="summary-btc" id="s-btc">0.00000</span></dd>
           <dt>Realized PnL</dt><dd>$<span data-testid="summary-realized" id="s-realized">0.00</span></dd>
           <dt>Unrealized PnL</dt><dd>$<span data-testid="summary-unrealized" id="s-unrealized">0.00</span></dd>
           <dt>Return vs $100</dt><dd><span data-testid="summary-return" id="s-return">0.00%</span></dd>
