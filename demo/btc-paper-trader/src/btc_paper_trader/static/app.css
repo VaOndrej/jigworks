@@ -13,6 +13,9 @@ h2 { font-size: 12px; margin: 0 0 8px; text-transform: uppercase; letter-spacing
 .muted { color: var(--muted); }
 .topbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px;
           border-bottom: 1px solid var(--line); }
+.topbar-left { display: flex; gap: 20px; align-items: center; }
+.status-strip { display: flex; gap: 6px; align-items: baseline; font-variant-numeric: tabular-nums; }
+.status-strip strong { margin-right: 8px; }
 .topbar-right { display: flex; gap: 10px; align-items: center; }
 .badge { padding: 2px 8px; border-radius: 10px; background: var(--badge); font-size: 12px; }
 .badge.live { background: var(--badge-live); } .badge.stale, .badge.reconnecting { background: var(--badge-warn); }
